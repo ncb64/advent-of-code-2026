@@ -2,8 +2,8 @@
 I will be doing this mostly in Perl, but also in any other language
 that I think would provide an elegant/fun solution.
 
-* Days [0/12]
-- [ ] Day 1
+* Days [1/12]
+- [X] Day 1
 - [ ] Day 2
 - [ ] Day 3
 - [ ] Day 4
