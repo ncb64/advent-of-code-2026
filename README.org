@@ -2,6 +2,9 @@
 I will be doing this mostly in Perl, but also in any other language
 that I think would provide an elegant/fun solution.
 
+All code is written by hand and I will *not* be using any agentic
+development tools.
+
 * Days [1/12]
 - [X] Day 1
 - [ ] Day 2
