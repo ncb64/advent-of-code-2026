@@ -45,22 +45,33 @@ sub get_trees {
     return (\@x_index, \@y_index);
 }
 
+sub valid_index($x, $y) { (0 <= $x <= $cols) && (0 <= $y <= $rows) }
+
+my %squares;
+sub seen_before {
+    my @coords;
+    push(@coords, shift . shift) foreach 0 .. 3;
+    my $hash = join '', sort @coords;
+    return $squares{$hash}++ - 1;
+}
+
 @_ = get_trees;
-my @x_index = @{shift @_};
-my @y_index = @{shift @_};
+my @tree_x = @{shift @_};
+my @tree_y = @{shift @_};
 
-# loop through each row
+# loop through each tree
 my $squares = 0;
-foreach my $y (0 .. $rows) {
-    # loop through each point
-    my @row = split //, $map[$y];
-    my @trees = get_trees @row;
-
-    # find bottom for each tree pair
-    # foreach my $i (0 .. scalar @trees - 2) {
-    # 	foreach my $j ($i + 1 .. scalar @trees - 1) {
-    # 	}
-    # }
+foreach my $i (0 .. scalar @tree_x - 2) {
+    my $x1 = $tree_x[$i];
+    my $y1 = $tree_y[$i];
+    foreach my $j ($i + 1 .. scalar @tree_x - 1) {
+	my $x2 = $tree_x[$j];
+	my $y2 = $tree_y[$j];
+	my ($x3, $y3, $x4, $y4)	= bottom $x1, $y1, $x2, $y2;
+	next unless valid_index $x3, $y3 and valid_index $x4, $y4;
+	$squares++ if (is_tree $x3, $y3 and is_tree $x4, $y4)
+	  and not seen_before $x1, $y1, $x2, $y2, $x3, $y3, $x4, $y4;
+    }
 }
 
 say $squares;
