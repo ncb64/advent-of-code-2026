@@ -12,49 +12,43 @@ foreach (<$file>) {
 }
 close $file;
 
-sub valid_instr($bc, $instr) {
-    return 0 unless $instr;
-    while ($_ = substr $bc, 0, length $instr, "") {
-	$instr = substr $instr, 0, length $_
-	  if length $instr > length $_;
-	s/\?/./;
-	return 0 unless $instr =~ /^$_$/;
+sub kgroup_index($bc, $k, $i) { return substr $bc, $i * $k, $k }
+
+# tries to find an instruction set with length k
+sub get_kstring($bc, $k) {
+    my @k_instr = ('?') x $k;
+    for (my $i=0; $i < (length $bc) / $k; $i++) {
+        my @kgroup = split //, kgroup_index $bc, $k, $i;
+	for (my $j = 0; $j <= $#kgroup; $j++) {
+	    my $curr = $kgroup[$j];
+	    next if $curr eq '?';
+	    if ($k_instr[$j] eq '?') {
+		$k_instr[$j] = $curr;
+	    } elsif ($k_instr[$j] ne $curr) {
+		return;
+	    }
+	}
     }
-    return 1;
+    return (join '', @k_instr) =~ s/\?/r/gr;
 }
 
 # find shortest repeating substring
 sub shortest_repeating($bc) {
-    my $instr;
-    my @letters = split //, $bc;
-    my $i = 0;
-    foreach my $i (0 .. $#letters) {
-	my $next = $letters[$i];
-	if ($next eq "?") {
-	    foreach (qw/r o y g b v/) { 
-		if (valid_instr $bc, $instr . $_) {
-		    return $instr .= $_;
-		}
-	    }
-	}
+    for (my $k=1; $k <= length $bc; $k++) {
+	my $kstring = get_kstring $bc, $k;
+	return $kstring if $kstring;
     }
-    until (valid_instr $bc, $instr) {
-	my $next = $letters[$i++];
-	$instr .= $letters[$i++];
-    }
-    say $instr;
-    return $instr;
 }
 
 # find shortest instruction set for a barcode
 sub shortest_instruction($bc) {
-    return length shortest_repeating $bc;
+    my $instr = shortest_repeating $bc;
+    return length $instr;
 }
 
 # loop through each barcode in file
 my $instruction_count = 0;
-#$instruction_count +=
-say "Shortest instr: " . shortest_instruction $barcodes[1]; #foreach @barcodes;
+$instruction_count +=  shortest_instruction $_ foreach @barcodes;
 
-#say $instruction_count;
+say $instruction_count;
 
